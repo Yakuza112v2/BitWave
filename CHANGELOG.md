@@ -1,0 +1,52 @@
+# Änderungen
+
+## v0.2.3-Beta (2026-11-14)
+
+**BitWave by Yakuza112 – Beta**
+
+- **Nur Hi-Res:** Die Suche kann geladene Alben und Titel auf verfügbare Hi-Res-Ausgaben beschränken.
+- **Verfügbare Qualität:** Eine neue Sortierung ordnet die Suchergebnisse nach ihrer angebotenen Audioqualität – unabhängig von der eingestellten Download-Qualität.
+- **TIDAL-Favoriten verwalten:** Unter „Mein TIDAL → Titel“ entfernt ein Klick auf das Herz einen Favoriten nach Bestätigung direkt aus deinem TIDAL-Konto. Heruntergeladene Dateien bleiben erhalten.
+
+Diese Vorabversion wird separat angeboten. Die nächste reguläre Version ist 0.2.4. Entpacke das vollständige Windows-ZIP und starte `BitWave.exe`.
+
+## v0.2.3 (2026-11-10)
+
+**BitWave by Yakuza112**
+
+- Ein separater Download-Ordner zählt zusammen mit dem Musikordner zur Musiksammlung. Fertige Downloads werden sofort als vorhanden angezeigt; Sammeldownloads überspringen bereits vorhandene Musik aus beiden Ordnern.
+- Die Playlist-Seite lädt auch bei mindestens 50 Playlists in einem Ordner vollständig. Weitere Playlists und Unterordner werden über alle Seiten hinweg geladen.
+- Das Geschwindigkeitsdiagramm der Warteschlange bewahrt den Verlauf bereits abgeschlossener Abschnitte und zeigt schnelle und langsame Downloadphasen korrekt an.
+- Die Auswahl expliziter oder bereinigter Fassungen erkennt passende Ausgaben auch bei fehlenden Apostrophen oder mit Sternchen zensierten Wörtern. Mehrdeutige Titel und unterschiedlich lange Aufnahmen werden weiterhin getrennt behandelt.
+
+Lade das Windows-ZIP herunter, entpacke es vollständig und starte `BitWave.exe`.
+
+## v0.2.2 (2026-11-04)
+
+**BitWave by Yakuza112**
+
+- Cover haben weichere Übergänge zwischen Rundungen und geraden Kanten und behalten ihre quadratische Form.
+- Vorschau- und Download-Schaltflächen auf Covern fahren nach abgeschlossenen Downloads wieder ein. In der Musiksammlung gespeicherte Downloads zeigen sofort „IN MUSIKSAMMLUNG“.
+- Ohne Cover zeigt die Wellenform der Wiedergabeleiste den abgespielten Teil türkis und den verbleibenden Teil grau.
+- Bereits vorhandene Titel stehen in den Top-Titeln eines Künstlers wieder bündig mit den übrigen Zeilen.
+- Die Restzeitanzeige bietet auch bei Titeln über zehn Minuten ausreichend Platz.
+- Neu eingetroffene Veröffentlichungen erscheinen sofort mit abgerundeten Cover-Ecken und türkisfarbenem Rahmen.
+
+Lade das Windows-ZIP herunter, entpacke es vollständig und starte `BitWave.exe`.
+
+## v0.2.1 (2026-11-04)
+
+**BitWave by Yakuza112**
+
+- Türkise Texte, Umrandungen, Schalter und aktive Zustände passend zur Logo-Welle.
+- Neu zu einer Playlist hinzugefügte Titel erhalten beim nächsten Öffnen eine Neu-Markierung, unabhängig von ihrem Erscheinungsdatum.
+- Die Markierung bleibt während dieses Besuchs sichtbar und verschwindet beim darauffolgenden Öffnen. Später hinzugefügte Titel werden erneut markiert.
+- Beim ersten Öffnen einer Playlist wird ihr Ausgangsstand gespeichert. Dieser Vergleich bleibt auch nach einem App-Neustart erhalten.
+- Neues BitWave-Logo im Fenster, in der App und an der Programmdatei.
+- Fenstertitel: „BitWave by Yakuza112“.
+- „Durchsuchen“ bei der Auswahl des Download-Ordners, der Musiksammlung und von FFmpeg.
+- Die Anmeldung erklärt, dass die TIDAL-Seite „Seite nicht gefunden“ anzeigen kann und welche Adresse du zurück in die App kopieren musst.
+
+### Starten
+
+Lade `bitwave_windows-x64.zip` herunter, entpacke den gesamten Inhalt und starte `BitWave.exe`. Diese Ausgabe unterstützt Windows-PCs mit 64-Bit-Prozessoren von Intel oder AMD. Für die TIDAL-Funktionen benötigst du ein kostenpflichtiges TIDAL-Konto.
