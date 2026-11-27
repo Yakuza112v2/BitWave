@@ -1,0 +1,21 @@
+# Lokale Python-Umgebung und erzeugte Dateien
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+build/
+dist/
+*.build/
+*.dist/
+*.onefile-build/
+*.log
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+# Private Schlüssel und lokale Arbeitsdateien
+*.pem
+*.key
+scratchpad/
+mockups/
