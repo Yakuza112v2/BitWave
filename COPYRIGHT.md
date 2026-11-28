@@ -1,0 +1,141 @@
+# Copyright-Vermerke für BitWave
+
+**Copyright © 2026 Yakuza112v2 – eigene Beiträge zu BitWave.**
+
+Dieser Vermerk gilt für die eigenen Beiträge von Yakuza112v2 in den unten aufgeführten Dateien, soweit solche Beiträge darin enthalten sind. Für übernommene Bestandteile gelten die jeweiligen Urheber- und Lizenzvermerke. Die Projektlizenz steht in [LICENSE](LICENSE).
+
+## Dateien
+
+- `.github/actions/setup-poetry-env/action.yml`
+- `.github/build/bundle_size_report.sh`
+- `.github/build/prune_static_qml_plugins.py`
+- `.github/build/publish_windows_release.py`
+- `.github/build/release_verify_notes.py`
+- `.github/build/sign_manifest.py`
+- `.github/build/trim_qt_bundle.sh`
+- `.github/build/verify_windows_bundle.py`
+- `.github/workflows/bitwave-checks.yml`
+- `.github/workflows/publish-windows-release.yml`
+- `.github/workflows/windows-release.yml`
+- `.gitignore`
+- `CHANGELOG.md`
+- `COPYRIGHT.md`
+- `Makefile`
+- `README.md`
+- `bitwave.py`
+- `bitwave/__init__.py`
+- `bitwave/artist_anchor.py`
+- `bitwave/artist_bio.py`
+- `bitwave/artist_import.py`
+- `bitwave/bitwave_ui/BRIDGE.md`
+- `bitwave/bitwave_ui/README.md`
+- `bitwave/bitwave_ui/__init__.py`
+- `bitwave/bitwave_ui/__main__.py`
+- `bitwave/bitwave_ui/app.py`
+- `bitwave/bitwave_ui/backend.py`
+- `bitwave/bitwave_ui/bridge_favorites.py`
+- `bitwave/bitwave_ui/bridge_flac.py`
+- `bitwave/bitwave_ui/bridge_library.py`
+- `bitwave/bitwave_ui/bridge_releases.py`
+- `bitwave/bitwave_ui/cover_palette.py`
+- `bitwave/bitwave_ui/devlog.py`
+- `bitwave/bitwave_ui/diagnostics.py`
+- `bitwave/bitwave_ui/ffmpeg_manager.py`
+- `bitwave/bitwave_ui/library_proc.py`
+- `bitwave/bitwave_ui/logo_eq.py`
+- `bitwave/bitwave_ui/manifest.py`
+- `bitwave/bitwave_ui/netmount.py`
+- `bitwave/bitwave_ui/notify.py`
+- `bitwave/bitwave_ui/playlist_visits.py`
+- `bitwave/bitwave_ui/preview_peaks.py`
+- `bitwave/bitwave_ui/proc.py`
+- `bitwave/bitwave_ui/qml/BitFireworks.qml`
+- `bitwave/bitwave_ui/qml/BitWaveScrollBar.qml`
+- `bitwave/bitwave_ui/qml/Deutsch.js`
+- `bitwave/bitwave_ui/qml/DotBar.qml`
+- `bitwave/bitwave_ui/qml/ExpandChevron.qml`
+- `bitwave/bitwave_ui/qml/FfmpegManager.qml`
+- `bitwave/bitwave_ui/qml/HeartGib.js`
+- `bitwave/bitwave_ui/qml/LedBar.qml`
+- `bitwave/bitwave_ui/qml/Main.qml`
+- `bitwave/bitwave_ui/qml/RemoteText.qml`
+- `bitwave/bitwave_ui/qml/SearchQuality.js`
+- `bitwave/bitwave_ui/qml/SettingsPage.qml`
+- `bitwave/bitwave_ui/qml/WireHint.qml`
+- `bitwave/bitwave_ui/qml/assets/wave_loop.mp4`
+- `bitwave/bitwave_ui/qml/bitwave-logo.png`
+- `bitwave/bitwave_ui/qml/deutsch.tsv`
+- `bitwave/bitwave_ui/qml/shaders/cover_blend.frag`
+- `bitwave/bitwave_ui/qml/shaders/cover_blend.frag.qsb`
+- `bitwave/bitwave_ui/qml/shaders/cover_round.frag`
+- `bitwave/bitwave_ui/qml/shaders/cover_round.frag.qsb`
+- `bitwave/bitwave_ui/session.py`
+- `bitwave/bitwave_ui/signing.py`
+- `bitwave/bitwave_ui/smb_relist.py`
+- `bitwave/bitwave_ui/updater.py`
+- `bitwave/catalog.py`
+- `bitwave/config.py`
+- `bitwave/constants.py`
+- `bitwave/db.py`
+- `bitwave/download.py`
+- `bitwave/download_slots.py`
+- `bitwave/flac_verify.py`
+- `bitwave/follows.py`
+- `bitwave/fresh_releases.py`
+- `bitwave/genres.py`
+- `bitwave/helper/__init__.py`
+- `bitwave/helper/camelot.py`
+- `bitwave/helper/collection_paging.py`
+- `bitwave/helper/decorator.py`
+- `bitwave/helper/exceptions.py`
+- `bitwave/helper/folders.py`
+- `bitwave/helper/path.py`
+- `bitwave/helper/system_ffmpeg.py`
+- `bitwave/helper/tidal.py`
+- `bitwave/http_pool.py`
+- `bitwave/library_index.py`
+- `bitwave/library_recover.py`
+- `bitwave/library_worker.py`
+- `bitwave/lyrics.py`
+- `bitwave/matching.py`
+- `bitwave/mb_arbiter.py`
+- `bitwave/mb_library.py`
+- `bitwave/mb_service.py`
+- `bitwave/metadata.py`
+- `bitwave/missing_tracks.py`
+- `bitwave/model/__init__.py`
+- `bitwave/model/cfg.py`
+- `bitwave/model/downloader.py`
+- `bitwave/model/gui_data.py`
+- `bitwave/model/meta.py`
+- `bitwave/musicbrainz.py`
+- `bitwave/ownership.py`
+- `bitwave/page_store.py`
+- `bitwave/poolgauge.py`
+- `bitwave/progress.py`
+- `bitwave/release_delta.py`
+- `bitwave/release_ties.py`
+- `bitwave/tls.py`
+- `bitwave/ui/__init__.py`
+- `bitwave/ui/icon.ico`
+- `bitwave/ui/icon128.png`
+- `bitwave/ui/icon16.png`
+- `bitwave/ui/icon256.png`
+- `bitwave/ui/icon32.png`
+- `bitwave/ui/icon48.png`
+- `bitwave/ui/icon512.png`
+- `bitwave/ui/icon64.png`
+- `bitwave/worker.py`
+- `poetry.lock`
+- `pyproject.toml`
+
+## Gesonderte Vermerke
+
+- `LICENSE` – Free Software Foundation, Inc. – AGPL-Lizenztext.
+- `bitwave/bitwave_ui/fonts/JetBrainsMono-Bold.ttf` – JetBrains Mono Project Authors – SIL OFL 1.1.
+- `bitwave/bitwave_ui/fonts/JetBrainsMono-Regular.ttf` – JetBrains Mono Project Authors – SIL OFL 1.1.
+- `bitwave/bitwave_ui/fonts/OFL.txt` – JetBrains Mono Project Authors – SIL OFL 1.1.
+- `bitwave/bitwave_ui/qml/Ico.qml` – Phosphor Icons – Symbolpfade unter MIT.
+- `bitwave/bitwave_ui/qml/PHOSPHOR-LICENSE.txt` – Phosphor Icons – MIT-Lizenztext.
+
+Die FFmpeg-Vermerke in `Main.qml`, `SettingsPage.qml`, `Deutsch.js` und `deutsch.tsv` beziehen sich auf das FFmpeg-Projekt.
