@@ -1,5 +1,9 @@
 # Änderungen
 
+## v0.2.10 (2026-12-02)
+
+- Die Zertifikatsliste für sichere Verbindungen wurde mit certifi 2026.11.20 aktualisiert.
+
 ## v0.2.9 (2026-11-27)
 
 **BitWave by Yakuza112**
