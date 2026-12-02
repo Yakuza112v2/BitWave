@@ -1094,6 +1094,8 @@ class AppUpdater:
             return "The update could not be applied because the install folder was in use."
         if reason in ("swap_in", "no_exe"):
             return "The update could not be applied, so the previous version was kept."
+        if reason == "restore_failed":
+            return "Windows hat die Wiederherstellung blockiert. Die vorherige Version liegt im Sicherungsordner neben der Installation."
         return "The update could not be applied."
 
     def _resume_after_failed_swap(self) -> dict | None:
@@ -1125,6 +1127,9 @@ class AppUpdater:
             "swap_reason": reason,
             "message": message,
         }
+        if reason == "restore_failed":
+            self._clear_armed_marker()
+            return {**failed, "rearmed": False}
         if int(pending.get("rearmed_after_failure") or 0) >= 1:
             self._clear_armed_marker()
             target = _current_exe()
@@ -1878,6 +1883,7 @@ class AppUpdater:
             f'set "BACKUP=%BITWAVE_UPDATE_2%"\r\n'
             f'set "NEWTREE=%BITWAVE_UPDATE_3%"\r\n'
             f'set "TARGET=%BITWAVE_UPDATE_4%"\r\n'
+            f'set "UNSTAGE="\r\n'
             f'set "KEPT=%BACKUP%\\{_KEPT_MARKER}"\r\n'
             f'set "LOG=%~dp0update.log"\r\n'
             f'set "OUTCOME=%~dp0{self._OUTCOME_NAME}"\r\n'
@@ -1902,16 +1908,29 @@ class AppUpdater:
             f"goto relaunch\r\n"
             f":swapin\r\n"
             f'move "%NEWTREE%" "%INSTALL%" >> "%LOG%" 2>&1 || (echo swap-in failed >> "%LOG%" & echo swap_failed swap_in> "%OUTCOME%" & goto restore)\r\n'
-            f'if not exist "%TARGET%" (echo swap left no {target.name} >> "%LOG%" & echo swap_failed no_exe> "%OUTCOME%" & goto restore)\r\n'
+            f'if not exist "%TARGET%" (echo swap left no {target.name} >> "%LOG%" & echo swap_failed no_exe> "%OUTCOME%" & goto unstage)\r\n'
             f'echo swap ok, reclaiming anything that was not part of BitWave >> "%LOG%"\r\n'
             f'robocopy "%BACKUP%" "%INSTALL%" /E /MOVE /XC /XN /XO /XJ /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >> "%LOG%" 2>&1\r\n'
             f'if %ERRORLEVEL% GEQ 8 (echo could not reclaim, keeping the backup folder >> "%LOG%" & echo BitWave kept this folder because it holds files that were not part of the app.> "%KEPT%" & goto relaunch)\r\n'
             f'rmdir /S /Q "%BACKUP%" >nul 2>&1\r\n'
             f"goto relaunch\r\n"
+            f":unstage\r\n"
+            f'set "UNSTAGE=1"\r\n'
             f":restore\r\n"
             f'echo restoring backup >> "%LOG%"\r\n'
-            f'if exist "%INSTALL%" rmdir /S /Q "%INSTALL%" >> "%LOG%" 2>&1\r\n'
-            f'move "%BACKUP%" "%INSTALL%" >> "%LOG%" 2>&1\r\n'
+            f"set rtries=0\r\n"
+            f":restore_try\r\n"
+            f"set /a rtries+=1\r\n"
+            f'if defined UNSTAGE if exist "%INSTALL%" if not exist "%NEWTREE%" move "%INSTALL%" "%NEWTREE%" >> "%LOG%" 2>&1\r\n'
+            # Moving into an existing directory can nest the backup inside it.
+            f'if not exist "%INSTALL%" move "%BACKUP%" "%INSTALL%" >> "%LOG%" 2>&1\r\n'
+            f'if not exist "%BACKUP%" if exist "%TARGET%" (echo rollback completed >> "%LOG%" & goto relaunch)\r\n'
+            f"if %rtries% LSS 30 (ping -n 2 127.0.0.1 >nul & goto restore_try)\r\n"
+            f'echo rollback blocked, keeping backup >> "%LOG%"\r\n'
+            f'echo swap_failed restore_failed> "%OUTCOME%"\r\n'
+            f'if exist "%BACKUP%\\{target.name}" echo BitWave kept the previous version after an incomplete rollback.> "%KEPT%"\r\n'
+            f'if exist "%BACKUP%\\{target.name}" start "" "%BACKUP%\\{target.name}"\r\n'
+            f"goto done\r\n"
             f":relaunch\r\n"
             f'if exist "%TARGET%" (start "" "%TARGET%" & echo relaunched >> "%LOG%") else (echo nothing to relaunch >> "%LOG%")\r\n'
             f"goto done\r\n"
@@ -2085,11 +2104,23 @@ class AppUpdater:
             f'echo swap_failed in_use> "%OUTCOME%"\r\n'
             f'start "" "%TARGET%" & del "%~f0" & exit /b 1\r\n'
             f":newin\r\n"
-            f'move /Y "%NEWEXE%" "%TARGET%" >> "%LOG%" 2>&1 || (echo new-in move failed, restoring >> "%LOG%" & echo swap_failed swap_in> "%OUTCOME%" & move /Y "%BACKUP%" "%TARGET%" >nul & start "" "%TARGET%" & del "%~f0" & exit /b 1)\r\n'
+            f'move /Y "%NEWEXE%" "%TARGET%" >> "%LOG%" 2>&1 || (echo new-in move failed, restoring >> "%LOG%" & echo swap_failed swap_in> "%OUTCOME%" & goto restore)\r\n'
             f'del /F /Q "%BACKUP%" >nul 2>&1\r\n'
             f'start "" "%TARGET%"\r\n'
             f'echo relaunched >> "%LOG%"\r\n'
             f'del "%~f0"\r\n'
+            f"exit /b 0\r\n"
+            f":restore\r\n"
+            f"set rtries=0\r\n"
+            f":restore_try\r\n"
+            f"set /a rtries+=1\r\n"
+            f'if not exist "%TARGET%" move /Y "%BACKUP%" "%TARGET%" >> "%LOG%" 2>&1\r\n'
+            f'if not exist "%BACKUP%" if exist "%TARGET%" (echo rollback completed >> "%LOG%" & start "" "%TARGET%" & del "%~f0" & exit /b 1)\r\n'
+            f"if %rtries% LSS 30 (ping -n 2 127.0.0.1 >nul & goto restore_try)\r\n"
+            f'echo rollback blocked, keeping backup >> "%LOG%"\r\n'
+            f'echo swap_failed restore_failed> "%OUTCOME%"\r\n'
+            f'del "%~f0"\r\n'
+            f"exit /b 1\r\n"
         )
         helper = self.staging_dir / f"apply_update_{pid}.bat"
         helper.write_text(cmd, encoding="ascii", newline="")

@@ -257,6 +257,7 @@ Item {
     property bool auCheckFailed: false   // transient "could not check" after a check that never got an answer
     readonly property bool auBusy: auState === "downloading" || auState === "verifying" || auState === "installing"
     readonly property bool auDone: auState === "done"
+                                  || (auState === "restart_failed" && appUp.pending_restart === true)
     function auRefresh() {
         page.appUp = bitwave.appUpdateStatus()
         // A swap staged in an earlier session and re-armed at launch is the
@@ -2340,9 +2341,9 @@ Item {
                             // Failure message
                             Text {
                                 textFormat: Text.PlainText
-                                visible: page.auState === "failed"
+                                visible: page.auState === "failed" || page.auState === "restart_failed"
                                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                                text: I18n.t("Update failed: " + page.auMsg)
+                                text: I18n.t("Update failed: ") + I18n.t(page.auMsg)
                                 color: page.red; font.pixelSize: 12
                             }
                             // The last restart did not land (the helper could not
@@ -2365,6 +2366,8 @@ Item {
                                     readonly property bool updateMode: page.auUpdate && auCard.canInstall && !page.auDone
                                     readonly property bool browseMode: page.auUpdate && !auCard.canInstall && auCard.st !== "not_configured" && !page.auDone
                                     readonly property bool checkMode: !page.auUpdate && !page.auDone && auCard.st !== "not_configured"
+                                    readonly property string action: restartMode ? "restart" : updateMode ? "update"
+                                                                                 : browseMode ? "browse" : checkMode ? "check" : ""
                                     // Check is a lit primary too (Console verdict:
                                     // the section's one action shouldn't read as
                                     // a dim outline next to lit toggles).
@@ -2382,18 +2385,22 @@ Item {
                                     edge: page.accentDim; soft: !auPrimary.accent; live: !page.auBusy && !page.auChecking
                                     Text {
                                         textFormat: Text.PlainText
-                                        id: auPrimTxt; anchors.centerIn: parent; text: auPrimary.label.toUpperCase()
+                                        id: auPrimTxt; anchors.centerIn: parent; text: I18n.t(auPrimary.label).toUpperCase()
                                         color: page.accent
                                         font.pixelSize: 13; font.family: page.uiFont; font.bold: true; font.letterSpacing: page.btnTrack
                                     }
                                     MouseArea {
                                         anchors.fill: parent; enabled: !page.auBusy && !page.auChecking
                                         cursorShape: Qt.PointingHandCursor
+                                        property string pressedAction: ""
+                                        onPressed: pressedAction = auPrimary.action
                                         onClicked: {
-                                            if (auPrimary.restartMode) bitwave.restartForUpdate()
-                                            else if (auPrimary.updateMode) bitwave.installAppUpdate()
-                                            else if (auPrimary.browseMode) bitwave.openReleasesPage()
-                                            else if (auPrimary.checkMode) page.auCheck()
+                                            // Status changes must not turn a restart click into a fresh download.
+                                            if (pressedAction !== auPrimary.action) return
+                                            if (pressedAction === "restart") bitwave.restartForUpdate()
+                                            else if (pressedAction === "update") bitwave.installAppUpdate()
+                                            else if (pressedAction === "browse") bitwave.openReleasesPage()
+                                            else if (pressedAction === "check") page.auCheck()
                                         }
                                     }
                                 }

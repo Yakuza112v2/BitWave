@@ -18592,6 +18592,7 @@ ApplicationWindow {
         function onBackRequested() { root.navBack() }
         function onForwardRequested() { root.navForward() }
         function onAppUpdateChecked(available, current, latest, manual) {
+            if (available && bitwave.appUpdateStatus().pending_restart === true) return
             root.appUpdAvailable = available
             root.appUpdLatest = latest
             // Toast on detection; re-shows each launch until dismissed or
@@ -26102,7 +26103,8 @@ ApplicationWindow {
             // dismissal does not apply, it is already downloaded and verified.
             function onAppUpdatePending(v) {
                 var st = bitwave.appUpdateStatus()
-                updateToast.swapFailure = st ? "" + (st.swap_failure || "") : ""
+                var failure = st ? "" + (st.swap_failure || "") : ""
+                updateToast.swapFailure = failure !== "" ? I18n.t(failure + " Restart to try once more.") : ""
                 updateToast.version = v
                 updateToast.pct = 100
                 updateToast.selfInstall = true
@@ -26114,6 +26116,14 @@ ApplicationWindow {
                     if (updateToast.phase === "installing") updateToast.stage = message
                 } else if (state === "done") {
                     updateToast.pct = 100; updateToast.phase = "ready"
+                } else if (state === "restart_failed") {
+                    if (bitwave.appUpdateStatus().pending_restart === true) {
+                        updateToast.swapFailure = message
+                        updateToast.phase = "ready"
+                    } else {
+                        updateToast.error = message
+                        updateToast.phase = "failed"
+                    }
                 } else if (state === "failed" && updateToast.phase === "installing") {
                     updateToast.error = message; updateToast.phase = "failed"
                 } else if (state === "cancelled" && updateToast.phase === "installing") {
@@ -26161,7 +26171,7 @@ ApplicationWindow {
                 Layout.alignment: Qt.AlignBaseline
                 textFormat: Text.PlainText
                 text: I18n.t(updateToast.face === "ready"
-                      ? (updateToast.swapFailure !== "" ? updateToast.swapFailure + " Restart to try once more."
+                      ? (updateToast.swapFailure !== "" ? updateToast.swapFailure
                                                         : "BitWave v" + updateToast.landedVersion() + " installed")
                     : updateToast.face === "failed" ? "Install failed: " + updateToast.error
                     : "BitWave v" + updateToast.version + " is available")
@@ -26222,8 +26232,11 @@ ApplicationWindow {
                 MouseArea {
                     id: utGo; anchors.fill: parent; anchors.margins: -8
                     hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    property string pressedPhase: ""
                     onEntered: if (updateToast.phase !== "installing") { utAct._gt = 0; utGlitch.restart() }
+                    onPressed: pressedPhase = updateToast.phase
                     onClicked: {
+                        if (pressedPhase !== updateToast.phase) return
                         if ((updateToast.phase === "offer" || updateToast.phase === "failed")
                                 && !updateToast.selfInstall) {
                             // Package-manager-owned install: hand off to the

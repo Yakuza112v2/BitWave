@@ -18534,11 +18534,17 @@ class BitWaveBridge(FavoriteTracksMixin, LibraryMixin, FlacCheckMixin, ReleasesM
         new binary in place; on Windows the detached helper swaps + relaunches
         after we exit."""
         if self._updater.os_key == "windows" and not self._updater.rearm_for_restart():
-            # The install-time helper gives up after a few hours, and a quit
-            # with no helper waiting closed BitWave without applying anything
-            # or bringing it back. The marker is still on disk, so the next
-            # launch re-arms it.
-            _update_log.warning("no swap helper is waiting; the update will be re-armed at the next launch")
+            # Quitting without a helper would leave the old version in place.
+            _update_log.warning("update restart requested, but no swap helper is waiting")
+            pending = self._updater.status().get("pending_restart")
+            message = (
+                "Der Neustart für das Update konnte nicht vorbereitet werden. Versuche es erneut."
+                if pending
+                else "Es ist kein Update mehr zum Neustart vorbereitet. Starte die Aktualisierung erneut."
+            )
+            self.appUpdateStateChanged.emit("restart_failed", message)
+            self.appUpdateStatusChanged.emit()
+            return
         try:
             self.shutdown()
         except Exception:

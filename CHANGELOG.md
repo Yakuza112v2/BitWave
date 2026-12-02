@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.2.11 (2026-12-02)
+
+- Falls das Update nach dem Sichern der bisherigen Version scheitert, stellt BitWave sie wieder her. Blockiert Windows die Wiederherstellung dauerhaft, bleibt die Sicherung erhalten.
+- BitWave bleibt geöffnet und zeigt eine Fehlermeldung, wenn der Neustarthelfer für das Update nicht bereit ist. Ein Wechsel der Schaltfläche während eines Klicks startet keinen neuen Download.
+
 ## v0.2.10 (2026-12-02)
 
 - Die Zertifikatsliste für sichere Verbindungen wurde mit certifi 2026.11.20 aktualisiert.
