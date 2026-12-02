@@ -3917,6 +3917,12 @@ class Download:
                     return False
                 return self._stage_and_swap(path_file_source, path_destination, skip_if_exists)
 
+            if os.name == "nt":
+                # A same-volume rename can retain the private temp directory's
+                # permissions. Create the staged file in the destination so
+                # players inherit the destination's access, then rename it.
+                return self._stage_and_swap(path_file_source, path_destination, skip_if_exists)
+
             # Fresh destination. Prefer a single atomic rename within the same
             # filesystem. When the download temp dir and the library live on
             # different filesystems (e.g. an external drive or network mount), a

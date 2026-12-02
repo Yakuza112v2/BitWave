@@ -1,5 +1,9 @@
 # Änderungen
 
+## v0.2.12 (2026-12-02)
+
+- Neue Downloads übernehmen unter Windows die Zugriffsrechte des Zielordners. Das verhindert, dass fertige Dateien, ihre Tags und eingebettete Cover für andere Player unlesbar bleiben.
+
 ## v0.2.11 (2026-12-02)
 
 - Falls das Update nach dem Sichern der bisherigen Version scheitert, stellt BitWave sie wieder her. Blockiert Windows die Wiederherstellung dauerhaft, bleibt die Sicherung erhalten.
