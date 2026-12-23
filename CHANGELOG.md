@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.2.13 (2026-12-23)
+
+- Lange Titel, Künstlernamen und Fehlertexte in der Warteschlange werden umgebrochen. Die Schaltflächen bleiben auch in der schmalen Warteschlange vollständig sichtbar.
+- Die Warteschlange meldet auf Deutsch, wenn für einen Titel keine Datei erstellt wurde.
+
 ## v0.2.12 (2026-12-02)
 
 - Neue Downloads übernehmen unter Windows die Zugriffsrechte des Zielordners. Das verhindert, dass fertige Dateien, ihre Tags und eingebettete Cover für andere Player unlesbar bleiben.

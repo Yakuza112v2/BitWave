@@ -24007,9 +24007,20 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 16; spacing: 12
             RowLayout {
-                Layout.fillWidth: true
-                Text { text: I18n.t("Download queue"); color: root.textHi; font.pixelSize: 16; font.bold: true }
-                Item { Layout.fillWidth: true }
+                Layout.fillWidth: true; spacing: 8
+                Text {
+                    Layout.fillWidth: true; Layout.minimumWidth: 0; wrapMode: Text.Wrap
+                    text: I18n.t("Download queue"); color: root.textHi; font.pixelSize: 16; font.bold: true
+                }
+                SpecBtn {
+                    id: queueCloseBtn
+                    icon: "close"
+                    onClicked: queueDrawer.close()
+                }
+            }
+            Flow {
+                Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 8
+                visible: queueModel.count > 0 || root.activeQueueCount > 0 || bitwave.scanning
                 // Pause / resume all. Yellow while running (pausing interrupts but
                 // loses nothing), green once paused, where RESUME is the way
                 // forward. Both are SpecBtn, so the fill, the border and the
@@ -24031,17 +24042,6 @@ ApplicationWindow {
                     danger: true; label: I18n.t("STOP")
                     onClicked: bitwave.stopAll()
                 }
-                // Shut the drawer. Clicking the page behind it already does
-                // this, but that is a gesture you have to know: the panel needs
-                // a way out you can see. Last in the row so it sits in the
-                // corner every window puts a close in, and always there, since
-                // an empty queue (where PAUSE and STOP are both gone) is
-                // exactly when the way out is hardest to guess.
-                SpecBtn {
-                    id: queueCloseBtn
-                    icon: "close"
-                    onClicked: queueDrawer.close()
-                }
             }
             Text { textFormat: Text.PlainText; text: I18n.t(queueModel.count + (queueModel.count === 1 ? " item" : " items")); color: root.textLo; font.family: root.mono; font.pixelSize: 12 }
             ListView {
@@ -24061,15 +24061,17 @@ ApplicationWindow {
                     width: ListView.view.width
                     // Two extra pixels of headroom so the header's chips are not
                     // squeezed against the rows above and below them.
-                    implicitHeight: 34
-                    RowLayout {
-                        anchors.fill: parent; anchors.topMargin: 8; anchors.bottomMargin: 4
+                    implicitHeight: Math.max(34, sectionActions.implicitHeight + 12)
+                    Flow {
+                        id: sectionActions
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                        anchors.topMargin: 8
                         anchors.leftMargin: 2; anchors.rightMargin: 2; spacing: 8
                         // Above the header-wide collapse MouseArea below, so the
                         // per-section CLEAR gets the click. Plain Text does not
                         // consume events, so collapsing still works everywhere else.
                         z: 3
-                        Ico { visible: secItem.section === "completed"; name: "check"; color: root.accent; size: 13; Layout.alignment: Qt.AlignVCenter }
+                        Ico { visible: secItem.section === "completed"; name: "check"; color: root.accent; size: 13 }
                         Text {
                             textFormat: Text.PlainText
                             id: secLbl
@@ -24092,9 +24094,7 @@ ApplicationWindow {
                                  : secItem.section === "stopped" ? root.redContTx
                                  : secItem.section === "downloading" ? root.textHi : root.textDim
                             font.family: root.mono; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.4
-                            Layout.alignment: Qt.AlignVCenter
                         }
-                        Rectangle { Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; height: 1; color: root.divider }
                         // One-click retry of every row in the section, riding
                         // the Failed and Stopped headers themselves so it appears
                         // exactly when it applies and takes no room anywhere else
@@ -24103,7 +24103,6 @@ ApplicationWindow {
                         SpecBtn {
                             compact: true; primary: true; label: I18n.t("RETRY ALL")
                             visible: secItem.section === "failed" || secItem.section === "stopped"
-                            Layout.alignment: Qt.AlignVCenter
                             onClicked: {
                                 if (secItem.section === "failed") bitwave.retryAllFailed()
                                 else bitwave.retryAllStopped()
@@ -24125,7 +24124,6 @@ ApplicationWindow {
                             danger: secItem.section !== "completed"
                             label: I18n.t("CLEAR")
                             visible: secItem.section !== "downloading"
-                            Layout.alignment: Qt.AlignVCenter
                             onClicked: {
                                 if (secItem.section === "completed") bitwave.clearFinished()
                                 else if (secItem.section === "failed") bitwave.clearFailed()
@@ -24133,7 +24131,7 @@ ApplicationWindow {
                                 else bitwave.clearQueued()
                             }
                         }
-                        Text { textFormat: Text.PlainText; visible: secItem.section === "completed"; text: I18n.t(root.completedCollapsed ? "▸" : "▾"); color: root.accent; font.pixelSize: 11; Layout.alignment: Qt.AlignVCenter }
+                        Text { textFormat: Text.PlainText; visible: secItem.section === "completed"; text: I18n.t(root.completedCollapsed ? "▸" : "▾"); color: root.accent; font.pixelSize: 11 }
                     }
                     MouseArea { anchors.fill: parent; enabled: secItem.section === "completed"; cursorShape: Qt.PointingHandCursor
                         onClicked: root.completedCollapsed = !root.completedCollapsed }
@@ -24406,30 +24404,37 @@ ApplicationWindow {
                                     Behavior on color { ColorAnimation { duration: 120 } }
                                 }
                                 ColumnLayout {
-                                    Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; spacing: 1
-                                    Text { textFormat: Text.PlainText; text: model.name; color: root.textHi; font.pixelSize: 13; elide: Text.ElideRight; Layout.fillWidth: true }
+                                    Layout.fillWidth: true; Layout.minimumWidth: 0
+                                    Layout.alignment: Qt.AlignVCenter; spacing: 3
+                                    Text {
+                                        textFormat: Text.PlainText; text: model.name
+                                        color: root.textHi; font.pixelSize: 14; wrapMode: Text.Wrap
+                                        Layout.fillWidth: true; Layout.minimumWidth: 0
+                                    }
                                     Text {
                                         textFormat: Text.PlainText  // composed from a remote artist name
+                                        text: model.artist || ""
+                                        visible: text !== ""
+                                        color: root.textLo; font.pixelSize: 12; wrapMode: Text.Wrap
+                                        Layout.fillWidth: true; Layout.minimumWidth: 0
+                                    }
+                                    Text {
+                                        textFormat: Text.PlainText
                                         text: I18n.t((function() {
-                                            var a = model.artist ? model.artist + " · " : ""
-                                            if (qrow.st === "queued") return a + "Queued"
-                                            // A failure states WHAT failed when the job
-                                            // knows ("6 of 501 tracks failed"): on a long
-                                            // playlist the collapsed row is the whole
-                                            // diagnosis, and the bare word could not tell
-                                            // a run that saved 495 songs from one that
-                                            // saved none.
-                                            if (qrow.st === "failed") return a + (model.reason ? model.reason : "Failed")
-                                            if (qrow.st === "cancelled") return a + "Stopped"
+                                            if (qrow.st === "queued") return "Queued"
+                                            if (qrow.st === "failed") return model.reason || "Failed"
+                                            if (qrow.st === "cancelled") return "Stopped"
                                             if (model.collection && model.tracks > 0)
                                                 // Floor, not round: the roll-up now moves with the in-flight
                                                 // track, and 6.4 done of 12 must read "6/12", not "7/12".
                                                 // The epsilon absorbs float error at exact completions.
-                                                return a + (qrow.st === "done" ? model.tracks : Math.floor(model.progress / 100 * model.tracks + 1e-6)) + "/" + model.tracks + " tracks"
-                                            if (qrow.st === "running") return a + Math.round(model.progress) + "%"
-                                            return a + (qrow.st === "done" ? "Done" : qrow.st)
+                                                return (qrow.st === "done" ? model.tracks : Math.floor(model.progress / 100 * model.tracks + 1e-6)) + "/" + model.tracks + " tracks"
+                                            if (qrow.st === "running") return Math.round(model.progress) + "%"
+                                            return qrow.st === "done" ? "Done" : qrow.st
                                         })())
-                                        color: root.textLo; font.family: root.mono; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true
+                                        color: qrow.st === "failed" ? root.redContTx : root.textLo
+                                        font.pixelSize: 12; wrapMode: Text.Wrap
+                                        Layout.fillWidth: true; Layout.minimumWidth: 0
                                     }
                                 }
                                 Rectangle {
@@ -25053,8 +25058,8 @@ ApplicationWindow {
                     }
                 }
             }
-            RowLayout {
-                Layout.fillWidth: true; spacing: 8
+            Flow {
+                Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 8
                 // One button, not two: the per-section CLEARs above handle the
                 // targeted cases, so all this one owes the user is "empty the
                 // list". It never touches a transfer already writing bytes,
@@ -25076,9 +25081,6 @@ ApplicationWindow {
                     label: I18n.t("HISTORY")
                     onClicked: root.openHistory()
                 }
-                // Pushes the button to the trailing edge, under the section
-                // headers' own controls, so the three CLEARs line up vertically.
-                Item { Layout.fillWidth: true }
                 // The exit prompt's own danger button, hugging its label: full
                 // width is for modal CTAs, an inline button that stretches is
                 // just a wide empty box.

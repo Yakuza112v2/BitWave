@@ -2,6 +2,8 @@
 
 // Deutsche Oberflächentexte. Fachbegriffe und Musikinhalte bleiben unverändert.
 var catalogue = {
+  "track produced no file": "Für diesen Titel wurde keine Datei erstellt.",
+  "not available on TIDAL anymore": "Dieser Titel ist bei TIDAL nicht verfügbar.",
   "Reports list your processor, graphics card, memory and display. This leaves them out, which can make slowdowns harder to track down.": "Entfernt Prozessor, Grafikkarte, Arbeitsspeicher und Bildschirm aus exportierten Diagnoseberichten.",
 
   "HISTORY": "VERLAUF",
