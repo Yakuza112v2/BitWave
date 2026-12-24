@@ -1,5 +1,10 @@
 # Änderungen
 
+## v0.2.14 (2026-12-24)
+
+- FFmpeg Pfad angepasst
+
+
 ## v0.2.13 (2026-12-23)
 
 - Lange Titel, Künstlernamen und Fehlertexte in der Warteschlange werden umgebrochen. Die Schaltflächen bleiben auch in der schmalen Warteschlange vollständig sichtbar.
