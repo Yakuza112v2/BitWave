@@ -61,7 +61,7 @@ logger = logging.getLogger("bitwave")
 _TIMEOUT = 30
 _CHUNK = 1 << 16  # 64 KiB streaming chunks
 _MR_BASE = "https://ffmpeg.martin-riedl.de"
-_BTBN_LATEST = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/tags/latest"
+_BTBN_LATEST = "https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases/latest"
 _UA = "BitWave-ffmpeg-manager"
 
 
@@ -158,43 +158,53 @@ def _mr_latest(session: requests.Session, os_key: str, arch: str) -> Release | N
 
 
 # --------------------------------------------------------------------------- #
-# Source: BtbN/FFmpeg-Builds  (Windows)
+# Source: FFmpeg-Builds/FFmpeg-Builds (Windows)
 # --------------------------------------------------------------------------- #
-def _btbn_asset_name(arch: str) -> str:
-    return f"ffmpeg-master-latest-{'winarm64' if arch == 'arm64' else 'win64'}-lgpl.zip"
-
-
 def _btbn_latest(session: requests.Session, arch: str) -> Release | None:
-    resp = session.get(_BTBN_LATEST, timeout=_TIMEOUT, headers={"Accept": "application/vnd.github+json"})
+    resp = session.get(
+        _BTBN_LATEST,
+        timeout=_TIMEOUT,
+        headers={"Accept": "application/vnd.github+json"},
+    )
     resp.raise_for_status()
     data = resp.json()
-    want = _btbn_asset_name(arch)
-    assets = {a.get("name"): a.get("browser_download_url") for a in data.get("assets", [])}
-    url = assets.get(want)
-    if not url:
+
+    platform = "winarm64" if arch == "arm64" else "win64"
+    suffix = f"-{platform}-lgpl.zip"
+    assets = {
+        asset["name"]: asset["browser_download_url"]
+        for asset in data.get("assets", [])
+        if asset.get("name") and asset.get("browser_download_url")
+    }
+    asset_name = next(
+        (
+            name
+            for name in assets
+            if name.startswith("ffmpeg-N-") and name.endswith(suffix)
+        ),
+        None,
+    )
+    if asset_name is None:
         return None
-    # BtbN publishes ONE combined manifest (checksums.sha256), not per-asset
-    # sidecars; _fetch_sha256 selects our asset's line from it via sha256_name.
-    sha_url = assets.get("checksums.sha256")
-    # The asset name is always "…-latest-…"; use the release timestamp as the
-    # version id so update detection notices a new daily build.
-    version = f"{want}@{data.get('published_at') or data.get('created_at') or ''}"
+
+    published = data.get("published_at") or data.get("created_at") or ""
+    build_name = asset_name.removeprefix("ffmpeg-").removesuffix(suffix)
+    label = f"{build_name} ({published[:10]})" if published else build_name
+
     return Release(
         source="btbn",
-        version=version,
-        label=f"{want.split('-lgpl')[0].replace('ffmpeg-master-latest-', '')} ({(data.get('published_at') or '')[:10]})",
-        url=url,
-        sha256_url=sha_url,
-        sha256_name=want,
+        version=f"{asset_name}@{published}",
+        label=label,
+        url=assets[asset_name],
+        sha256_url=assets.get("checksums.sha256"),
+        sha256_name=asset_name,
     )
 
 
-def latest(os_key: str, arch: str, session: requests.Session | None = None) -> Release | None:
-    """Resolve the newest build for the target, or ``None`` if unavailable.
-
-    Network errors propagate to the caller, which treats an update check as
-    best-effort.
-    """
+def latest(
+    os_key: str, arch: str, session: requests.Session | None = None
+) -> Release | None:
+    """Resolve the newest build for the target, or None if unavailable."""
     sess = session or _session()
     if os_key in ("macos", "linux"):
         return _mr_latest(sess, os_key, arch)
@@ -209,19 +219,27 @@ def _session() -> requests.Session:
     return sess
 
 
-# Attribution for the FFmpeg build source, surfaced in Settings. We only ever
-# show the entry for the *current* platform so users aren't confused by sources
-# that don't apply to their machine. (Mirror any change here into the README's
-# acknowledgements, see the project memory note on FFmpeg sources.)
 _SOURCE_INFO = {
-    "macos": {"name": "ffmpeg.martin-riedl.de", "url": "https://ffmpeg.martin-riedl.de", "license": "GPL"},
-    "linux": {"name": "ffmpeg.martin-riedl.de", "url": "https://ffmpeg.martin-riedl.de", "license": "GPL"},
-    "windows": {"name": "BtbN/FFmpeg-Builds", "url": "https://github.com/BtbN/FFmpeg-Builds", "license": "LGPL"},
+    "macos": {
+        "name": "ffmpeg.martin-riedl.de",
+        "url": "https://ffmpeg.martin-riedl.de",
+        "license": "GPL",
+    },
+    "linux": {
+        "name": "ffmpeg.martin-riedl.de",
+        "url": "https://ffmpeg.martin-riedl.de",
+        "license": "GPL",
+    },
+    "windows": {
+        "name": "FFmpeg-Builds/FFmpeg-Builds",
+        "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds",
+        "license": "LGPL",
+    },
 }
 
 
 def source_info(os_key: str) -> dict:
-    """Return ``{name, url, license}`` for the build source used on ``os_key``."""
+    """Return the build source for the selected platform."""
     return _SOURCE_INFO.get(os_key, {"name": "", "url": "", "license": ""})
 
 
