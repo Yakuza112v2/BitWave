@@ -1,5 +1,9 @@
 # Änderungen
 
+## v0.2.15
+
+- Die FFmpeg-Update-Prüfung erkennt wieder die aktuellen Windows-Pakete und unterstützt beide Dateinamenformate.
+
 ## v0.2.14 (2026-12-24)
 
 - FFmpeg Pfad angepasst

@@ -176,7 +176,8 @@ def _btbn_latest(session: requests.Session, arch: str) -> Release | None:
         for asset in data.get("assets", [])
         if asset.get("name") and asset.get("browser_download_url")
     }
-    asset_name = next(
+    rolling_asset = f"ffmpeg-master-latest-{platform}-lgpl.zip"
+    asset_name = rolling_asset if rolling_asset in assets else next(
         (
             name
             for name in assets
